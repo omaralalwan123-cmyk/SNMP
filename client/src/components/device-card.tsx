@@ -18,6 +18,7 @@ export function DeviceCard({
   const m = device.latest_metric;
   const health = deviceHealth(device);
   const cpu = m?.cpu_usage ?? null;
+  const memory = m?.memory_usage ?? null;
 
   return (
     <button
@@ -37,10 +38,18 @@ export function DeviceCard({
       </div>
 
       <div className="mt-4 flex items-end justify-between gap-2">
-        <div>
-          <div className="text-xs text-ink-3">CPU</div>
-          <div className="tabular text-2xl font-semibold tracking-tight text-ink">
-            {cpu === null ? "—" : `${cpu.toFixed(1)}%`}
+        <div className="flex gap-5">
+          <div>
+            <div className="text-xs text-ink-3">CPU</div>
+            <div className="tabular text-2xl font-semibold tracking-tight text-ink">
+              {cpu === null ? "—" : `${cpu.toFixed(1)}%`}
+            </div>
+          </div>
+          <div>
+            <div className="text-xs text-ink-3">RAM</div>
+            <div className="tabular text-2xl font-semibold tracking-tight text-ink">
+              {memory === null ? "—" : `${memory.toFixed(1)}%`}
+            </div>
           </div>
         </div>
         <div className="text-right text-xs text-ink-2">

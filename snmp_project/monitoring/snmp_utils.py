@@ -12,7 +12,6 @@ from .models import Alert, Metric
 OID_CPU = '1.3.6.1.2.1.25.3.3.1.2'             # hrProcessorLoad (عمود في جدول - قيمة لكل معالج)
 OID_INTERFACE_STATUS = '1.3.6.1.2.1.2.2.1.8'   # ifOperStatus (1=Up, 2=Down) - قيمة لكل واجهة
 
-COMMUNITY = 'public'
 SNMP_PORT = int(os.environ.get('SNMP_PORT', 161))
 TIMEOUT = 2.0
 RETRIES = 1
@@ -26,7 +25,7 @@ class DeviceUnreachable(Exception):
     pass
 
 
-async def _walk(engine, target, oid):
+async def _walk(engine, target, oid, community):
     """
     الـ OIDs المطلوبة أعمدة جداول وليست قيماً مفردة، لذلك نستخدم walk
     لجلب كل الصفوف (لكل معالج / لكل واجهة) بدلاً من get.
@@ -35,7 +34,7 @@ async def _walk(engine, target, oid):
     rows = []
     async for error_indication, error_status, error_index, var_binds in walk_cmd(
         engine,
-        CommunityData(COMMUNITY, mpModel=1),  # SNMP v2c
+        CommunityData(community, mpModel=1),  # SNMP v2c
         target,
         ContextData(),
         ObjectType(ObjectIdentity(oid)),
@@ -50,25 +49,25 @@ async def _walk(engine, target, oid):
     return rows
 
 
-async def _query_device(ip):
+async def _query_device(ip, community):
     engine = SnmpEngine()
     try:
         target = await UdpTransportTarget.create((ip, SNMP_PORT), timeout=TIMEOUT, retries=RETRIES)
-        cpu_rows = await _walk(engine, target, OID_CPU)
-        if_rows = await _walk(engine, target, OID_INTERFACE_STATUS)
+        cpu_rows = await _walk(engine, target, OID_CPU, community)
+        if_rows = await _walk(engine, target, OID_INTERFACE_STATUS, community)
     finally:
         engine.close_dispatcher()
     return cpu_rows, if_rows
 
 
-def query_device(ip):
+def query_device(ip, community):
     """
     يجلب بيانات الجهاز عبر SNMP v2c ويُرجع dict بالنتيجة:
     {'success': True, 'cpu': float|None, 'down_interfaces': [...], 'interfaces_total': int}
     أو {'success': False, 'error': str}
     """
     try:
-        cpu_rows, if_rows = asyncio.run(_query_device(ip))
+        cpu_rows, if_rows = asyncio.run(_query_device(ip, community))
     except DeviceUnreachable as e:
         return {'success': False, 'error': f"Timeout or network error: {e}"}
     except Exception as e:
@@ -101,6 +100,7 @@ def record_poll_result(device, result):
     metric = Metric.objects.create(
         device=device,
         cpu_usage=result['cpu'],
+        memory_usage=result.get('memory'),
         interface_status='Down' if down else 'Up',
         interfaces_up=result['interfaces_up'],
         interfaces_total=result['interfaces_total'],
@@ -111,7 +111,7 @@ def record_poll_result(device, result):
 
 def poll_device_snmp(device):
     """استطلاع (Polling) جهاز واحد: جلب البيانات ثم تخزينها وفحص التنبيهات"""
-    return record_poll_result(device, query_device(device.ip_address))
+    return record_poll_result(device, query_device(device.ip_address, device.community_string))
 
 
 def create_alert(device, alert_type, msg):

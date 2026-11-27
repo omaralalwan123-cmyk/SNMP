@@ -8,11 +8,17 @@ from monitoring.snmp_utils import record_poll_result
 
 SCENARIOS = {
     'normal': lambda: {'success': True, 'cpu': round(random.uniform(10, 45), 2),
+                       'memory': round(random.uniform(15, 60), 2),
                        'down_interfaces': [], 'interfaces_up': 4, 'interfaces_total': 4},
     'high-cpu': lambda: {'success': True, 'cpu': round(random.uniform(80, 98), 2),
+                         'memory': round(random.uniform(15, 60), 2),
                          'down_interfaces': [], 'interfaces_up': 4, 'interfaces_total': 4},
     'interface-down': lambda: {'success': True, 'cpu': round(random.uniform(10, 45), 2),
+                               'memory': round(random.uniform(15, 60), 2),
                                'down_interfaces': ['2'], 'interfaces_up': 3, 'interfaces_total': 4},
+    'high-memory': lambda: {'success': True, 'cpu': round(random.uniform(10, 45), 2),
+                            'memory': round(random.uniform(80, 98), 2),
+                            'down_interfaces': [], 'interfaces_up': 4, 'interfaces_total': 4},
     'unreachable': lambda: {'success': False, 'error': 'Timeout or network error: No SNMP response received before timeout'},
 }
 
@@ -64,8 +70,10 @@ class Command(BaseCommand):
                 for _ in range(1 if continuous else count):
                     for dev in devices:
                         metric = record_poll_result(dev, SCENARIOS[scenario]())
+                        cpu = '-' if metric.cpu_usage is None else f"{metric.cpu_usage}%"
+                        memory = '-' if metric.memory_usage is None else f"{metric.memory_usage}%"
                         self.stdout.write(
-                            f"[SIM] {dev.ip_address}: CPU={metric.cpu_usage} "
+                            f"[SIM] {dev.ip_address}: CPU={cpu} RAM={memory} "
                             f"interface={metric.interface_status}"
                         )
                 if not continuous:

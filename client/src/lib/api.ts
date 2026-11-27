@@ -5,6 +5,7 @@ export interface Metric {
   id: number;
   timestamp: string;
   cpu_usage: number | null;
+  memory_usage: number | null;
   interface_status: InterfaceStatus;
   interfaces_up: number | null;
   interfaces_total: number | null;
@@ -68,8 +69,11 @@ async function errorMessage(res: Response): Promise<string> {
 
 export const api = {
   devices: () => request<Device[]>("devices"),
-  addDevice: (ip_address: string) =>
-    request<Device>("devices", { method: "POST", body: JSON.stringify({ ip_address }) }),
+  addDevice: (ip_address: string, community_string: string) =>
+    request<Device>("devices", {
+      method: "POST",
+      body: JSON.stringify({ ip_address, community_string }),
+    }),
   deleteDevice: (id: number) => request<void>(`devices/${id}`, { method: "DELETE" }),
   metrics: (id: number, limit = 1500) => request<Metric[]>(`devices/${id}/metrics?limit=${limit}`),
   pollNow: (id: number) => request<Metric>(`devices/${id}/poll`, { method: "POST" }),

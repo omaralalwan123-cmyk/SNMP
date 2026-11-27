@@ -148,7 +148,7 @@ export function DeviceDetail({
               <code className="mx-1 rounded bg-surface px-1 font-mono text-xs">
                 python manage.py simulate_scenario normal --device all --continuous
               </code>
-              from the backend folder to see changing simulated readings for every device.
+              from the backend folder to see changing simulated CPU and RAM readings for every device.
             </div>
           ) : view === "chart" ? (
             <CpuChart metrics={chronological} domain={[end - span, end]} />
@@ -208,6 +208,7 @@ function MetricsTable({ metrics }: { metrics: Metric[] }) {
           <tr>
             <th className="px-3 py-2 font-medium">Timestamp</th>
             <th className="px-3 py-2 text-right font-medium">CPU</th>
+            <th className="px-3 py-2 text-right font-medium">RAM</th>
             <th className="px-3 py-2 font-medium">Interface status</th>
           </tr>
         </thead>
@@ -217,6 +218,9 @@ function MetricsTable({ metrics }: { metrics: Metric[] }) {
               <td className="tabular px-3 py-1.5 text-ink-2">{formatDateTime(m.timestamp)}</td>
               <td className="tabular px-3 py-1.5 text-right text-ink">
                 {m.cpu_usage === null ? "—" : `${m.cpu_usage.toFixed(1)}%`}
+              </td>
+              <td className="tabular px-3 py-1.5 text-right text-ink">
+                {m.memory_usage === null ? "—" : `${m.memory_usage.toFixed(1)}%`}
               </td>
               <td className="px-3 py-1.5 text-ink">
                 {m.interface_status}

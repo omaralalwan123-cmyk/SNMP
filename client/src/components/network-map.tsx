@@ -64,6 +64,7 @@ export function NetworkMap({
             <div className="ml-5 mt-3 space-y-3 border-l-2 border-border pl-4">
               {nodes.map(({ device, number, health }) => {
                 const cpu = device.latest_metric?.cpu_usage;
+                const memory = device.latest_metric?.memory_usage;
                 const selected = device.id === selectedId;
                 return (
                   <button
@@ -86,6 +87,7 @@ export function NetworkMap({
                     </span>
                     <span className="mt-1 block text-xs text-ink-2">
                       CPU {cpu === null || cpu === undefined ? "—" : `${cpu.toFixed(1)}%`}
+                      {" · "}RAM {memory === null || memory === undefined ? "—" : `${memory.toFixed(1)}%`}
                       {device.latest_metric?.interfaces_total
                         ? ` · Interfaces ${device.latest_metric.interfaces_up}/${device.latest_metric.interfaces_total}`
                         : ""}
