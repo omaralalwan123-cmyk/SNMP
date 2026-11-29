@@ -1,6 +1,6 @@
 import type { SVGProps } from "react";
 
-type IconProps = SVGProps<SVGSVGElement> & { size?: number };
+export type IconProps = SVGProps<SVGSVGElement> & { size?: number };
 
 function Icon({ size = 16, children, ...props }: IconProps) {
   return (
@@ -56,4 +56,13 @@ export const ServerIcon = (p: IconProps) => (
     <rect x="3" y="4" width="18" height="7" rx="2" /><rect x="3" y="13" width="18" height="7" rx="2" />
     <path d="M7 7.5h.01M7 16.5h.01" />
   </Icon>
+);
+export const ActivityIcon = (p: IconProps) => (
+  <Icon {...p}><path d="M3 12h4l3-8 4 16 3-8h4" /></Icon>
+);
+export const AlertTriangleIcon = (p: IconProps) => (
+  <Icon {...p}><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01" /></Icon>
+);
+export const XIcon = (p: IconProps) => (
+  <Icon {...p}><path d="M18 6 6 18M6 6l12 12" /></Icon>
 );

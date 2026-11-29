@@ -15,9 +15,13 @@ export function StatusBadge({ health, size = "md" }: { health: Health; size?: "s
   const Icon = ICONS[health];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-2 font-medium text-ink ${
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border font-medium text-ink ${
         size === "sm" ? "px-2 py-0.5 text-xs" : "px-2.5 py-1 text-[13px]"
       }`}
+      style={{
+        background: `color-mix(in srgb, ${color} 10%, transparent)`,
+        borderColor: `color-mix(in srgb, ${color} 28%, transparent)`,
+      }}
     >
       <Icon size={size === "sm" ? 13 : 15} style={{ color }} />
       {label}

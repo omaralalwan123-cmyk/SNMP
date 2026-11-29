@@ -34,11 +34,11 @@ export function NetworkMap({
   });
 
   return (
-    <section className="rounded-xl border border-border bg-surface p-4 sm:p-5" aria-labelledby="network-map-heading">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section className="rounded-xl border border-border bg-surface shadow-xs" aria-labelledby="network-map-heading">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
         <div>
-          <h2 id="network-map-heading" className="text-sm font-semibold text-ink">Network map</h2>
-          <p className="mt-1 text-xs text-ink-3">Device status and latest CPU reading</p>
+          <h2 id="network-map-heading" className="text-[15px] font-semibold text-ink">Network topology</h2>
+          <p className="mt-0.5 text-[13px] text-ink-3">Devices reachable from the monitoring server, with latest CPU reading</p>
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-ink-2" aria-label="Status legend">
           {(["healthy", "high-cpu", "interface-down", "unreachable", "pending"] as const).map((health) => (
@@ -50,13 +50,14 @@ export function NetworkMap({
         </div>
       </div>
 
+      <div className="p-5">
       {devices.length === 0 ? (
         <div className="grid min-h-56 place-items-center text-sm text-ink-3">
           Add a device to see it on the network map.
         </div>
       ) : (
         <>
-          <div className="mt-4 sm:hidden">
+          <div className="sm:hidden">
             <div className="rounded-lg border border-accent bg-surface-2 px-4 py-3 text-center">
               <div className="text-sm font-semibold text-ink">SNMP Monitor</div>
               <div className="mt-1 text-xs text-ink-3">{devices.length} devices connected</div>
@@ -97,7 +98,7 @@ export function NetworkMap({
               })}
             </div>
           </div>
-          <div className="mt-4 hidden overflow-x-auto sm:block">
+          <div className="hidden overflow-x-auto sm:block">
           <svg
             className="mx-auto block h-auto min-w-[700px] w-full max-w-[800px]"
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -205,6 +206,7 @@ export function NetworkMap({
           </div>
         </>
       )}
+      </div>
     </section>
   );
 }
